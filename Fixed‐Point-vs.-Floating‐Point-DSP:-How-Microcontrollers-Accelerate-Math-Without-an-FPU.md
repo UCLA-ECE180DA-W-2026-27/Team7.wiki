@@ -78,7 +78,7 @@ int16_t iir_filter_q15(int16_t x, int16_t y_prev, int16_t alpha_q15) {
 
 # Performance Comparison and Trade-Offs
 
-Sources
+Sources:
 https://developer.arm.com/documentation/dui0497/a/the-cortex-m0-instruction-set
 https://ieeexplore.ieee.org/document/30711
 https://arm-software.github.io/CMSIS_5/DSP/html/index.html
