@@ -45,11 +45,11 @@ y[n] = alpha * x[n] + (1 - alpha) * y[n-1]
 
 Floating-Point Implementation in C [Emulated on Integer Cores]
 
-`float iir_filter_float(float x, float y_prev, float alpha) {
+```float iir_filter_float(float x, float y_prev, float alpha) {
     float term1 = alpha * x;
     float term2 = (1.0f - alpha) * y_prev;
     return term1 + term2;
-}`
+}```
 
 Fixed-Point W15 Implementation in C [Native Integer Math]
 
