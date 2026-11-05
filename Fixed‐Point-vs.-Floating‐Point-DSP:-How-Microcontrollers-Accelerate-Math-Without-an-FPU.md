@@ -29,4 +29,6 @@ The toolchain replaces the multiplication with a branch call toa compiler runtim
 4. Normalization and Rounding: Leading zeroes are counted. the 48-bit product is shifted to normalize the significand, adjusting the exponent accordingly. Rounding rules (round-to-nearest, ties-to-even) are applied. 
 5. Word Packing: the updated sign, exponent, and mantissa are shifted and combined into a final 32-bit register before returning execution.
 
+### (here I will include a photo of the floating point arithmetic representation)
+
 
