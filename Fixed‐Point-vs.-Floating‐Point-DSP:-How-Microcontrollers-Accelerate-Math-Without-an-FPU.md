@@ -29,7 +29,7 @@ The toolchain replaces the multiplication with a branch call toa compiler runtim
 4. Normalization and Rounding: Leading zeroes are counted. the 48-bit product is shifted to normalize the significand, adjusting the exponent accordingly. Rounding rules (round-to-nearest, ties-to-even) are applied. 
 5. Word Packing: the updated sign, exponent, and mantissa are shifted and combined into a final 32-bit register before returning execution.
 
-### (here I will include a photo of the floating point arithmetic representation)
+<img width="750" height="304" alt="image" src="https://github.com/user-attachments/assets/8140d4e8-21f2-4ad1-a82f-9a2093b24bdb" />
 
 # Fixed-Point Foundations and the Q-Format
 
@@ -38,7 +38,7 @@ The Q-fixed point notaion allows you to seperate your bits into integer bits and
 
 Here I will just do a little more of the explaining.
 
-### (here I will put a photo of the fixed-point representation)
+<img width="505" height="301" alt="image" src="https://github.com/user-attachments/assets/ad0c702e-9e33-4b4b-8303-8240fc67a4f7" />
 
 # Arithmetic Mechanics in Q15
 
