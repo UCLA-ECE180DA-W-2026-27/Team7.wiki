@@ -7,3 +7,14 @@ Digital Signal Processing (DSP) is central to embedded engineering, powering rea
 In energy and cost-constrained embedded systems, silicon resources are limited. Adding a floating-point hardware increases die area, design complexity, static leakage, and dynamic power consumption. Therefore many 32-bit embedded cores such as the ARM Cortex-M0, Cortex-M3, and baseline RISC-V RV32IMC architectures omit a hardware Floating-Point Unit (FPU).
 
 Due to this exclusion of a FPU on many resource-constrained microcontrollers when software written decimal floating-point data types require the arithmetic to be rely on software emulation. While this is compliant with IEEE standards, software emulation degrades the execution speed and introduces non-deterministic latency. Therefore to achieve deterministic, real-time performance on resource-constrained microcontrollers, develops utilize fixed-point arithmetic letting them map fractional numbers onto native integer hardware execution units.
+
+### (Here I will include a flowchart)
+
+# How Floating-Pont Software Emulation Works
+Microcontrollers lacking an FPU cannot natively execute floating-point assembly instructions. When compiling C/C++ code containing a standard operation such as:
+`float filtered_output = raw_sample * 0.75f;`
+
+The toolchain replaces teh multipliaiton with a branch call toa compiler runtime helper library. Then inside the runtime routine, the microcontroller exectues the IEEE 754 single-precisiuon specification entirely thorugh integer bitwise operation and arithmetic:
+
+1. Field Decomposition: The 32-bit word is unpacked using logical bit-shifts (LSR) and masks (AND) into its three components:
+
