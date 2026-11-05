@@ -15,7 +15,18 @@ Microcontrollers lacking an FPU cannot natively execute floating-point assembly 
 
 `float filtered_output = raw_sample * 0.75f;`
 
-The toolchain replaces teh multipliaiton with a branch call toa compiler runtime helper library. Then inside the runtime routine, the microcontroller exectues the IEEE 754 single-precisiuon specification entirely thorugh integer bitwise operation and arithmetic:
+The toolchain replaces the multiplication with a branch call toa compiler runtime helper library. Then inside the runtime routine, the microcontroller executes the IEEE 754 single-precision specification entirely through integer bitwise operation and arithmetic:
 
 1. Field Decomposition: The 32-bit word is unpacked using logical bit-shifts (LSR) and masks (AND) into its three components:
+* Bit 31: Sign bit (S)
+* Bits [30:23]: 8=bit Biased Exponent (E)
+* Bits [22:0]: 23-bit Fractional Mantissa (M)
+2. Corner-Case Evaluation: Conditional branching evaluates special conditions: signed zero, positive/negative infinity, Not-a-Number (NaN), and subnormal/denormal numbers.
+3. Integer Computation:
+* The new sign is dtermined via bitwise XOR: S_result = S_a XOR S_b
+* Exponents are summed and un-biased: E_result = E_a + E_b - 127
+* The two 24-bit significands are multiplied using 32-bit integer multiplication instructions, generating an intermediate 48-bit product across register pairs.
+4. Normalization and Rounding: Leading zeroes are counted. the 48-bit product is shifted to normalize the significand, adjusting the exponent accordingly. Rounding rules (round-to-nearest, ties-to-even) are applied. 
+5. Word Packing: the updated sign, exponent, and mantissa are shifted and combined into a final 32-bit register before returning execution.
+
 
