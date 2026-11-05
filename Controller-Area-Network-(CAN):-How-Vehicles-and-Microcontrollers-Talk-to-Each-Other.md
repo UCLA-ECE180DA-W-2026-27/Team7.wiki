@@ -17,6 +17,9 @@ In CAN networks we have a 120 Ω termination resistor placed at each end of the 
 
 ## CAN Frames Explained
 
+<img width="2000" height="300" alt="image" src="https://github.com/user-attachments/assets/4c70f3cc-00d0-458f-84a6-90f5ef0e9125" />
+
+
 
 
 CAN is message-based, which means the nodes on the bus don’t have addresses. Instead, every message carries an identifier that says what the message is about, such as engine speed, and each node has the freedom to decide for itself which topics it wants to receive.
