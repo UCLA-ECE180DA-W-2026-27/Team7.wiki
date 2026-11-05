@@ -12,6 +12,7 @@ Due to this exclusion of a FPU on many resource-constrained microcontrollers whe
 
 # How Floating-Pont Software Emulation Works
 Microcontrollers lacking an FPU cannot natively execute floating-point assembly instructions. When compiling C/C++ code containing a standard operation such as:
+
 `float filtered_output = raw_sample * 0.75f;`
 
 The toolchain replaces teh multipliaiton with a branch call toa compiler runtime helper library. Then inside the runtime routine, the microcontroller exectues the IEEE 754 single-precisiuon specification entirely thorugh integer bitwise operation and arithmetic:
