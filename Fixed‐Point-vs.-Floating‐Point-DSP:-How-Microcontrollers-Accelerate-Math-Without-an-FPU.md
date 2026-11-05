@@ -31,4 +31,48 @@ The toolchain replaces the multiplication with a branch call toa compiler runtim
 
 ### (here I will include a photo of the floating point arithmetic representation)
 
+# Fixed-Point Foundations and the Q-Format
 
+
+
+
+
+# Arithmetic Mechanics in Q15
+
+# Practical Implementation 1st-Order Infinite Impulse Response (IIR) Filter:
+An example to see the difference in the code for floating-Point and fixed-point in a IIR low pass filter:
+y[n] = alpha * x[n] + (1 - alpha) * y[n-1]
+
+Floating-Point Implementation in C [Emulated on Integer Cores]
+`float iir_filter_float(float x, float y_prev, float alpha) {
+    float term1 = alpha * x;
+    float term2 = (1.0f - alpha) * y_prev;
+    return term1 + term2;
+}`
+
+Fixed-Point W15 Implementation in C [Native Integer Math]
+`#include <stdint.h>
+
+#define Q15_ONE 32767
+
+// Fast fixed-point Q15 multiplication
+static inline int16_t q15_mul(int16_t a, int16_t b) {
+    int32_t intermediate = (int32_t)a * (int32_t)b;
+    return (int16_t)(intermediate >> 15);
+}
+
+// Fixed-point IIR filter running on native integer ALU
+int16_t iir_filter_q15(int16_t x, int16_t y_prev, int16_t alpha_q15) {
+    int16_t one_minus_alpha = Q15_ONE - alpha_q15;
+    int16_t term1 = q15_mul(alpha_q15, x);
+    int16_t term2 = q15_mul(one_minus_alpha, y_prev);
+    return term1 + term2;
+}`
+
+
+# Performance Comparison and Trade-Offs
+
+Sources
+https://developer.arm.com/documentation/dui0497/a/the-cortex-m0-instruction-set
+https://ieeexplore.ieee.org/document/30711
+https://arm-software.github.io/CMSIS_5/DSP/html/index.html
