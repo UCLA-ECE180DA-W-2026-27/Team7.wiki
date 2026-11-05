@@ -53,7 +53,7 @@ Floating-Point Implementation in C [Emulated on Integer Cores]
 
 Fixed-Point W15 Implementation in C [Native Integer Math]
 
-`#include <stdint.h>
+```#include <stdint.h>
 
 #define Q15_ONE 32767
 
@@ -69,7 +69,7 @@ int16_t iir_filter_q15(int16_t x, int16_t y_prev, int16_t alpha_q15) {
     int16_t term1 = q15_mul(alpha_q15, x);
     int16_t term2 = q15_mul(one_minus_alpha, y_prev);
     return term1 + term2;
-}`
+}```
 
 
 # Performance Comparison and Trade-Offs
