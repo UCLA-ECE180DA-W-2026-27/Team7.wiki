@@ -44,6 +44,7 @@ An example to see the difference in the code for floating-Point and fixed-point 
 y[n] = alpha * x[n] + (1 - alpha) * y[n-1]
 
 Floating-Point Implementation in C [Emulated on Integer Cores]
+
 `float iir_filter_float(float x, float y_prev, float alpha) {
     float term1 = alpha * x;
     float term2 = (1.0f - alpha) * y_prev;
@@ -51,6 +52,7 @@ Floating-Point Implementation in C [Emulated on Integer Cores]
 }`
 
 Fixed-Point W15 Implementation in C [Native Integer Math]
+
 `#include <stdint.h>
 
 #define Q15_ONE 32767
