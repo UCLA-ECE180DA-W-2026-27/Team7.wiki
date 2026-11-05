@@ -34,9 +34,16 @@ The toolchain replaces the multiplication with a branch call toa compiler runtim
 # Fixed-Point Foundations and the Q-Format
 
 The Q_m.n Notation:
-The Q-fixed point notaion allows you to seperate your bits into integer bits and fractional bits. 
+The Q-fixed point notation allows you to separate your bits into integer bits and fractional bits. 
 
-Here I will just do a little more of the explaining.
+The first bit will be the sign bit while m will be the amount of integer bits followed by the n being the amount of fractional bits. 
+
+The radix point would be the implicit marker that separates the integer part from the fractional part. The integer part being to the left while the fractional part being to the right. 
+
+Going from the right of the radix point the bits will be representing 2^-1, 2^-2, 2^-3, 2^-4
+Going from the left of the radix point the bits will be representing 2^0, 2^1, 2^2, 2^3. With the leftmost integer bit representing the sign bit. 
+
+So if we are looking at the cmm
 
 <img width="505" height="301" alt="image" src="https://github.com/user-attachments/assets/ad0c702e-9e33-4b4b-8303-8240fc67a4f7" />
 
