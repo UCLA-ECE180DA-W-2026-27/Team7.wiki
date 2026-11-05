@@ -43,7 +43,7 @@ The radix point would be the implicit marker that separates the integer part fro
 Going from the right of the radix point the bits will be representing 2^-1, 2^-2, 2^-3, 2^-4
 Going from the left of the radix point the bits will be representing 2^0, 2^1, 2^2, 2^3. With the leftmost integer bit representing the sign bit. 
 
-So if we are looking at the cmm
+So if we are looking at the commonly used Q15 form also known as Q_1.15 form we can see that there is 1 integer bit and 15 fractinoal bits but the one integer bit also acts as the sign bit. Giving us a range of [-1 , 0.999999].
 
 <img width="505" height="301" alt="image" src="https://github.com/user-attachments/assets/ad0c702e-9e33-4b4b-8303-8240fc67a4f7" />
 
