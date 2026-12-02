@@ -122,15 +122,20 @@ The supplied crop defines the region of interest. Grayscale conversion, resizing
 
 Team 7’s Mark-My-Words prototype uses yellow highlights to select which printed text to read. In the saved camera example, the target phrase was **DO NOT BEND**. Figure 3 shows the captured scene with the pipeline’s two detection boxes drawn over it.
 
-![Camera image with red boxes marking DO NOT and BEND](assets/ocr/regions.png)
+![Camera image with red boxes marking DO NOT and BEND]
+<img width="2759" height="2456" alt="regions" src="https://github.com/user-attachments/assets/82c6bd13-aa2f-4328-abf8-af7d6c30bac0" />
 
 *Figure 3. Mark-My-Words highlight localization. Red boxes identify the two regions selected for recognition.*
 
 In the project’s `mmw/ocr.py`, `find_highlights()` converts the color image to HSV, masks the yellow range, and uses morphological operations to clean up the mask before finding contours. The pipeline orders the resulting boxes by row and then horizontally within each row. `preprocess()` converts each crop to grayscale, rescales it, uses Otsu’s method to choose a threshold, and adds a white border. Figure 4 shows the saved inputs passed to Tesseract.
 
-![Binary OCR input containing DO NOT](assets/ocr/001-ocr.png)
+![Binary OCR input containing DO NOT)
+<img width="502" height="144" alt="001-ocr" src="https://github.com/user-attachments/assets/ce733818-76f3-42e0-9ca4-0ad4af2957e6" />
 
-![Binary OCR input containing BEND](assets/ocr/002-ocr.png)
+
+![Binary OCR input containing BEND]
+<img width="315" height="144" alt="002-ocr" src="https://github.com/user-attachments/assets/562c59ea-8a6e-4880-acc8-e0b28df8ca3f" />
+
 
 *Figure 4. Preprocessed recognition inputs for (a) DO NOT and (b) BEND, shown in reading order.*
 
