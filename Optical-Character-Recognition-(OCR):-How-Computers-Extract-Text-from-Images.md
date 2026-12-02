@@ -1,12 +1,13 @@
 # 1. Introduction
 
-Optical character recognition (OCR) converts text in an image into machine-readable characters. A photograph stores pixel values. OCR turns those values into text that software can search, edit, translate, or read aloud.
+Optical Character Recognition (OCR) is a technology that allows computers to extract written or printed text from images, scanned documents, and other visual sources. When a camera captures an image of a document, the computer initially stores it as pixels rather than editable text. OCR converts those visual patterns into machine-readable characters that can be searched, edited, translated, or processed by other applications.
+OCR is widely used for document digitization, automated data entry, license plate recognition, and translation. It also plays an important role in assistive technology, allowing text captured from physical objects to be converted into speech for users with visual impairments or reading difficulties. By combining OCR with small computers such as the Raspberry Pi, developers can build portable systems that interpret text from the physical environment.
 
-Team 7’s Mark-My-Words capstone applies OCR to assistive reading. A reader marks the words they want the device to process. The system finds those highlights, recognizes the enclosed text, and can pass the result to translation or speech. This article follows that process from camera input to recognized text and shows how to reproduce a recognition check on two saved crops.
+This article explains the main stages of an OCR pipeline and shows how OpenCV and Tesseract can be used together. It also examines how OCR can support translation and assistive reading on a Raspberry Pi, using Team 7’s Mark-My-Words project as an example.
 
 # 2. How Does OCR Work?
 
-An OCR system generally performs several operations to convert an image into readable text. Although implementations differ, the process can be divided into four main stages: image preprocessing, text detection, character recognition, and postprocessing [1]. Figure 1 illustrates the relationship between these stages.
+An OCR system generally performs several operations to convert an image into readable text. Although implementations differ, the process can be divided into four main stages, which are image preprocessing, text detection, character recognition, and postprocessing [1]. Figure 1 shows the stages from image capture to extracted text.
 
 ```mermaid
 flowchart TD
@@ -23,53 +24,63 @@ flowchart TD
 
 Before recognizing text, an OCR system may preprocess an image to improve its readability. Camera images can contain shadows, uneven lighting, blurred characters, or background objects that interfere with recognition.
 
-One common technique is grayscale conversion, which transforms a color image into a single channel representing pixel intensity. Since text recognition often relies on contrast between characters and their background, grayscale images can simplify subsequent processing.
+One common technique is grayscale conversion, which transforms a color image into a single channel representing pixel intensity. This simplifies processing when recognition depends on contrast between the characters and background.
 
-Another technique is thresholding, which separates text from its background based on pixel intensity. In binary thresholding, pixels above a specified threshold are assigned one value, while pixels below it are assigned another.
+Another technique is binary thresholding, which assigns pixels to black or white based on their intensity. This can produce black text on a white background.
 
-A single threshold may perform poorly when lighting varies across an image. Adaptive thresholding addresses this by calculating local thresholds using neighboring pixels [2]. As shown in Figure 2, this can preserve text that might otherwise be lost when a global threshold is applied.
+However, a single threshold may perform poorly when lighting varies across an image. Adaptive thresholding addresses this by calculating separate thresholds for smaller image regions, making it useful when a document contains shadows or uneven illumination [2].
+
+Other preprocessing techniques include noise reduction, rotation correction, and perspective transformation. These operations can improve text visibility, although excessive preprocessing may remove useful character details.
 
 ![Original grayscale image alongside global, adaptive mean, and adaptive Gaussian thresholding](https://docs.opencv.org/4.13.0/ada_threshold.jpg)
 
 *Figure 2. Comparison of an original grayscale image, global thresholding, adaptive mean thresholding, and adaptive Gaussian thresholding. Source [2], OpenCV documentation.*
 
-Other preprocessing techniques include noise reduction, rotation correction, and perspective transformation. However, excessive preprocessing may remove useful character details.
-
 ## 2.2 Text Detection
 
-Text detection, also called localization, identifies where words, lines, or paragraphs appear in an image. A full-page OCR system may use connected components and spacing to group text before recognition [1]. Mark-My-Words first uses highlight color to identify the regions requested by the reader. Tesseract then segments the text within each supplied crop.
+After preprocessing, the OCR system must determine where text appears within the image. This process is called text detection or text localization.
+
+Text detection identifies regions containing words, lines, or paragraphs while separating them from unrelated objects. Traditional methods can use connected components and spacing to group text [1].
+
+For example, an image of a textbook page may contain paragraphs, diagrams, and mathematical equations. The OCR system must distinguish the text regions from surrounding visual elements before attempting recognition.
+
+An OCR engine can group lines through internal page segmentation. Mark-My-Words first uses highlight color to find the region the reader selected, then passes that crop to Tesseract.
 
 ## 2.3 Character Recognition
 
-Early Tesseract used character segmentation, feature extraction, and classification [1]. Tesseract 4 introduced a recognition engine based on long short-term memory (LSTM), a type of recurrent neural network [3]. It processes visual features from a text line as a sequence, so the prediction at one position can draw on information from nearby positions. This helps when characters are tightly spaced or when shapes such as uppercase I, lowercase l, and the numeral 1 look similar.
+Once text regions have been identified, the OCR engine attempts to recognize the characters they contain.
+
+Early OCR systems commonly used template matching, comparing character shapes against stored patterns. This approach worked reasonably well with consistent fonts but struggled with unfamiliar typefaces, distorted characters, or variations in appearance.
+
+Earlier versions of Tesseract segmented characters, extracted features, and classified them individually [1]. Tesseract 4 introduced a long short-term memory (LSTM) engine [3]. An LSTM is a type of recurrent neural network that processes the visual features of a text line in sequence. This lets the model use information from nearby positions as it predicts each character.
+
+For example, the lowercase letter "l", uppercase letter "I", and number "1" can look nearly identical in certain fonts. Recognition systems may use both visual features and surrounding character sequences to determine the most likely interpretation.
 
 ## 2.4 Postprocessing
 
-Postprocessing prepares recognized text for use. It can trim extra whitespace, restore line breaks, or use a dictionary to flag likely errors. A spelling correction might change “he11o” to “hello,” but rules that alter the output can also corrupt names or technical terms. The capstone recognition check uses whitespace trimming before comparison.
+OCR output may contain errors even after the recognition stage. Postprocessing attempts to improve the extracted text by correcting mistakes and restoring meaningful formatting.
+
+One approach uses dictionaries or language-based processing to identify unlikely character sequences. For example, a recognition result of "he11o" could potentially be corrected to "hello" based on its surrounding context.
+
+The required processing depends on the application. A document scanner may prioritize retaining paragraph structure, while a translation device may prioritize extracting the correct sequence of words.
 
 # 3. OCR Software Tools
 
+Two commonly used tools for developing OCR applications are OpenCV and Tesseract OCR. They perform different functions but can be combined into a single processing pipeline.
+
 ## 3.1 OpenCV
 
-OpenCV provides the image operations used to prepare input for recognition, including color conversion, cropping, resizing, and thresholding. Figure 2 shows how its thresholding methods behave on the same grayscale image [2].
+OpenCV is an open-source computer vision library that provides tools for processing and analyzing images.
+
+Developers can use OpenCV to perform grayscale conversion, noise reduction, thresholding, image cropping, and geometric transformations.
 
 ## 3.2 Tesseract OCR
 
-Tesseract is an open-source OCR engine that recognizes text from images and scanned documents. It supports numerous languages and can be integrated into applications using command-line tools or programming interfaces [3].
+Tesseract is an open-source OCR engine that recognizes printed text from images and scanned documents. It supports numerous languages and can be integrated into applications using command-line tools or programming interfaces [3].
 
-Tesseract provides Page Segmentation Modes (PSMs) that control how the engine interprets the layout of an image [4]. Table 1 presents several commonly used modes.
+Tesseract also provides Page Segmentation Modes (PSMs) that control how the engine interprets the structure of an image. For example, PSM 6 assumes a single uniform block of text, while PSM 7 treats the image as a single text line [4].
 
-| PSM | Assumed Text Layout |
-| --- | --- |
-| 3 | Automatic page segmentation |
-| 6 | Single uniform block of text |
-| 7 | Single line of text |
-| 8 | Single word |
-| 11 | Sparse text |
-
-*Table 1. Selected Tesseract page segmentation modes [4].*
-
-These settings are useful when the approximate layout of the captured text is known. For example, a device designed to recognize one highlighted line may benefit from PSM 7 rather than automatic full-page segmentation.
+These settings are useful when the developer already knows the approximate layout of the text being captured.
 
 ## 3.3 Combining OpenCV and Tesseract in Python
 
@@ -122,20 +133,15 @@ The supplied crop defines the region of interest. Grayscale conversion, resizing
 
 Team 7’s Mark-My-Words prototype uses yellow highlights to select which printed text to read. In the saved camera example, the target phrase was **DO NOT BEND**. Figure 3 shows the captured scene with the pipeline’s two detection boxes drawn over it.
 
-![Camera image with red boxes marking DO NOT and BEND]
-<img width="2759" height="2456" alt="regions" src="https://github.com/user-attachments/assets/82c6bd13-aa2f-4328-abf8-af7d6c30bac0" />
+<img width="560" alt="Highlighted text with red boxes around DO NOT and BEND" src="https://github.com/user-attachments/assets/82c6bd13-aa2f-4328-abf8-af7d6c30bac0" />
 
 *Figure 3. Mark-My-Words highlight localization. Red boxes identify the two regions selected for recognition.*
 
 In the project’s `mmw/ocr.py`, `find_highlights()` converts the color image to HSV, masks the yellow range, and uses morphological operations to clean up the mask before finding contours. The pipeline orders the resulting boxes by row and then horizontally within each row. `preprocess()` converts each crop to grayscale, rescales it, uses Otsu’s method to choose a threshold, and adds a white border. Figure 4 shows the saved inputs passed to Tesseract.
 
-![Binary OCR input containing DO NOT)
-<img width="502" height="144" alt="001-ocr" src="https://github.com/user-attachments/assets/ce733818-76f3-42e0-9ca4-0ad4af2957e6" />
+<img width="502" height="144" alt="Figure 4(a), preprocessed crop reading DO NOT" src="https://github.com/user-attachments/assets/ce733818-76f3-42e0-9ca4-0ad4af2957e6" />
 
-
-![Binary OCR input containing BEND]
-<img width="315" height="144" alt="002-ocr" src="https://github.com/user-attachments/assets/562c59ea-8a6e-4880-acc8-e0b28df8ca3f" />
-
+<img width="315" height="144" alt="Figure 4(b), preprocessed crop reading BEND" src="https://github.com/user-attachments/assets/562c59ea-8a6e-4880-acc8-e0b28df8ca3f" />
 
 *Figure 4. Preprocessed recognition inputs for (a) DO NOT and (b) BEND, shown in reading order.*
 
