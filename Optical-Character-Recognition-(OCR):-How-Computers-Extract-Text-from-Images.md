@@ -1,11 +1,8 @@
-
 # 1. Introduction
 
-Optical Character Recognition (OCR) is a technology that allows computers to extract written or printed text from images, scanned documents, and other visual sources. When a camera captures an image of a document, the computer initially stores it as pixels rather than editable text. OCR converts these visual patterns into machine-readable characters that can be searched, edited, translated, or processed by other applications.
+Optical character recognition (OCR) converts text in an image into machine-readable characters. A photograph stores pixel values. OCR turns those values into text that software can search, edit, translate, or read aloud.
 
-OCR is widely used for document digitization, automated data entry, license plate recognition, and translation. It also plays an important role in assistive technology, allowing physical text to be converted into speech for users with visual impairments or reading difficulties.
-
-This article explains the main stages of an OCR pipeline, demonstrates how OpenCV and Tesseract can be combined, and discusses common recognition challenges. It also examines how OCR can be implemented on embedded systems such as the Raspberry Pi to support portable translation and assistive reading devices.
+Team 7’s Mark-My-Words capstone applies OCR to assistive reading. A reader marks the words they want the device to process. The system finds those highlights, recognizes the enclosed text, and can pass the result to translation or speech. This article follows that process from camera input to recognized text and shows how to reproduce a recognition check on two saved crops.
 
 # 2. How Does OCR Work?
 
@@ -32,53 +29,29 @@ Another technique is thresholding, which separates text from its background base
 
 A single threshold may perform poorly when lighting varies across an image. Adaptive thresholding addresses this by calculating local thresholds using neighboring pixels [2]. As shown in Figure 2, this can preserve text that might otherwise be lost when a global threshold is applied.
 
-<img width="446" height="416" alt="Comparison of thresholding techniques" src="https://github.com/user-attachments/assets/6bfd00fe-3274-420b-99cf-4c6fb0c0cb88" />
+![Original grayscale image alongside global, adaptive mean, and adaptive Gaussian thresholding](https://docs.opencv.org/4.13.0/ada_threshold.jpg)
 
-*Figure 2. Comparison of an original grayscale image, global thresholding, adaptive mean thresholding, and adaptive Gaussian thresholding. Source: OpenCV documentation [2].*
+*Figure 2. Comparison of an original grayscale image, global thresholding, adaptive mean thresholding, and adaptive Gaussian thresholding. Source [2], OpenCV documentation.*
 
 Other preprocessing techniques include noise reduction, rotation correction, and perspective transformation. However, excessive preprocessing may remove useful character details.
 
 ## 2.2 Text Detection
 
-After preprocessing, the OCR system must determine where text appears within the image. This process is called text detection or text localization.
-
-Text detection identifies regions containing words, lines, or paragraphs while separating them from unrelated objects. Traditional techniques may analyze edges, connected components, and spacing to locate possible text regions.
-
-For example, an image of a textbook page may contain paragraphs, diagrams, and mathematical equations. The OCR system must distinguish relevant text regions from surrounding visual elements before attempting recognition.
-
-Depending on the OCR engine, text detection may be performed automatically through internal page segmentation rather than requiring a separate external model [1].
+Text detection, also called localization, identifies where words, lines, or paragraphs appear in an image. A full-page OCR system may use connected components and spacing to group text before recognition [1]. Mark-My-Words first uses highlight color to identify the regions requested by the reader. Tesseract then segments the text within each supplied crop.
 
 ## 2.3 Character Recognition
 
-Once text regions have been identified, the OCR engine attempts to recognize the characters they contain.
-
-Traditional OCR approaches include template matching and feature-based recognition. Template matching compares character shapes against stored patterns, while feature-based recognition examines distinguishing characteristics of letters and symbols. Earlier versions of Tesseract relied on character segmentation, feature extraction, and classification [1].
-
-Modern OCR engines often use machine learning. Tesseract 4 introduced a recognition engine based on Long Short-Term Memory (LSTM) neural networks [3].
-
-An LSTM is a type of recurrent neural network designed to retain information across a sequence. Rather than requiring every character to be isolated before recognition, Tesseract's LSTM engine processes visual features extracted from an entire line of text as an ordered sequence.
-
-For example, the lowercase letter "l", uppercase letter "I", and number "1" can appear nearly identical in certain fonts. By incorporating information from surrounding positions, sequence-based recognition can better distinguish between visually similar characters.
-
-This approach is particularly useful when characters are closely spaced or difficult to separate individually.
+Early Tesseract used character segmentation, feature extraction, and classification [1]. Tesseract 4 introduced a recognition engine based on long short-term memory (LSTM), a type of recurrent neural network [3]. It processes visual features from a text line as a sequence, so the prediction at one position can draw on information from nearby positions. This helps when characters are tightly spaced or when shapes such as uppercase I, lowercase l, and the numeral 1 look similar.
 
 ## 2.4 Postprocessing
 
-OCR output may contain errors even after recognition. Postprocessing attempts to improve extracted text by correcting mistakes and restoring meaningful formatting.
-
-One approach uses dictionaries or language-based processing to identify unlikely character sequences. For example, a recognition result of "he11o" could potentially be corrected to "hello" based on its surrounding context.
-
-Postprocessing may also involve adjusting spaces and reconstructing paragraphs. However, automatic corrections must be applied carefully because unfamiliar names or technical terms may otherwise be incorrectly modified.
+Postprocessing prepares recognized text for use. It can trim extra whitespace, restore line breaks, or use a dictionary to flag likely errors. A spelling correction might change “he11o” to “hello,” but rules that alter the output can also corrupt names or technical terms. The capstone recognition check uses whitespace trimming before comparison.
 
 # 3. OCR Software Tools
 
-OpenCV and Tesseract OCR are commonly used tools that perform different functions but can be combined into a single processing pipeline.
-
 ## 3.1 OpenCV
 
-OpenCV is an open-source computer vision library that provides tools for processing and analyzing images. Although it is not primarily an OCR engine, it includes functions that prepare images for text recognition.
-
-Developers can use OpenCV to perform grayscale conversion, noise reduction, thresholding, image cropping, and geometric transformations. For example, OpenCV can apply adaptive thresholding to a poorly illuminated document before passing it to a recognition engine [2].
+OpenCV provides the image operations used to prepare input for recognition, including color conversion, cropping, resizing, and thresholding. Figure 2 shows how its thresholding methods behave on the same grayscale image [2].
 
 ## 3.2 Tesseract OCR
 
@@ -100,9 +73,9 @@ These settings are useful when the approximate layout of the captured text is kn
 
 ## 3.3 Combining OpenCV and Tesseract in Python
 
-A basic OCR pipeline can be implemented using OpenCV for preprocessing and the pytesseract Python wrapper for recognition [5].
+The example uses OpenCV for preprocessing and the pytesseract Python wrapper to call Tesseract [5].
 
-On Raspberry Pi OS, the required dependencies can be installed using:
+Install the dependencies on Raspberry Pi OS with these commands.
 
 ```bash
 sudo apt update
@@ -113,70 +86,67 @@ source ocr-env/bin/activate
 pip install pytesseract
 ```
 
-The following example demonstrates OCR on a single line of printed English text.
+Save a tightly cropped image of one printed English line as `document.jpg`. Listing 1 applies the same core preprocessing operations used for the capstone crops.
 
 ```python
 import cv2
 import pytesseract
 
-# Load the captured image
 image = cv2.imread("document.jpg")
-
 if image is None:
-    raise FileNotFoundError("Image not found")
+    raise FileNotFoundError("Could not read document.jpg")
 
-# Convert the image to grayscale
 gray = cv2.cvtColor(image, cv2.COLOR_BGR2GRAY)
-
-# Apply adaptive Gaussian thresholding
-processed = cv2.adaptiveThreshold(
-    gray,
-    255,
-    cv2.ADAPTIVE_THRESH_GAUSSIAN_C,
-    cv2.THRESH_BINARY,
-    11,
-    2
+height = gray.shape[0]
+scale = min(3, max(1, 60 / height), 120 / height)
+interpolation = cv2.INTER_AREA if scale < 1 else cv2.INTER_CUBIC
+gray = cv2.resize(gray, None, fx=scale, fy=scale, interpolation=interpolation)
+_, binary = cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY | cv2.THRESH_OTSU)
+processed = cv2.copyMakeBorder(
+    binary, 12, 12, 12, 12, cv2.BORDER_CONSTANT, value=255
 )
+if not cv2.imwrite("processed.png", processed):
+    raise OSError("Could not write processed.png")
 
-# Save the preprocessed image
-cv2.imwrite("processed.jpg", processed)
-
-# Detect and recognize text
-text = pytesseract.image_to_string(
-    processed,
-    lang="eng",
-    config="--psm 7"
-)
-
-# Remove unnecessary whitespace
-text = text.strip()
-
-print(text)
+text = pytesseract.image_to_string(processed, lang="eng", config="--psm 7")
+print(text.strip())
 ```
 
-*Listing 1. Basic OCR pipeline using OpenCV and Tesseract, based on the functions described in [2] and [5].*
+*Listing 1. Single-line OCR in Python using OpenCV and Tesseract [2], [5].*
 
-The grayscale conversion and adaptive thresholding operations represent the preprocessing stage. The block size of 11 specifies that each threshold is calculated using an 11 × 11 pixel neighborhood. The constant C, set to 2, is subtracted from the Gaussian-weighted neighborhood intensity [2].
+The supplied crop defines the region of interest. Grayscale conversion, resizing, thresholding, and padding prepare it for recognition. Otsu’s method selects one threshold from the image histogram by minimizing the combined variance within the dark and light pixel groups [2]. The zero supplied to `threshold()` is a placeholder for the automatically selected threshold. A 12-pixel white border leaves space around the glyphs.
 
-The `image_to_string()` function invokes Tesseract to perform text localization and recognition. PSM 7 is selected because the input is assumed to contain a single line of text. Finally, `strip()` performs basic postprocessing by removing surrounding whitespace.
+`image_to_string()` runs recognition with English language data and PSM 7. The final call to `strip()` removes whitespace at the ends. For an unevenly lit crop, adaptive Gaussian thresholding is another option. With a block size of 11 and a constant of 2, it uses an 11 by 11 pixel neighborhood and subtracts 2 from its Gaussian-weighted intensity to determine each local threshold [2].
 
-These thresholding parameters are starting values and may require adjustment depending on lighting, image resolution, and character size.
+## 3.4 Experimental Input and Output
 
-## 3.4 Example Input and Output
+Team 7’s Mark-My-Words prototype uses yellow highlights to select which printed text to read. In the saved camera example, the target phrase was **DO NOT BEND**. Figure 3 shows the captured scene with the pipeline’s two detection boxes drawn over it.
 
-Consider a camera image containing the following printed sentence:
+![Camera image with red boxes marking DO NOT and BEND](assets/ocr/regions.png)
 
-> Optical character recognition converts images into text.
+*Figure 3. Mark-My-Words highlight localization. Red boxes identify the two regions selected for recognition.*
 
-When the image is correctly oriented and sufficiently clear, the expected terminal output from Listing 1 is:
+In the project’s `mmw/ocr.py`, `find_highlights()` converts the color image to HSV, masks the yellow range, and uses morphological operations to clean up the mask before finding contours. The pipeline orders the resulting boxes by row and then horizontally within each row. `preprocess()` converts each crop to grayscale, rescales it, uses Otsu’s method to choose a threshold, and adds a white border. Figure 4 shows the saved inputs passed to Tesseract.
 
-```text
-Optical character recognition converts images into text.
+![Binary OCR input containing DO NOT](assets/ocr/001-ocr.png)
+
+![Binary OCR input containing BEND](assets/ocr/002-ocr.png)
+
+*Figure 4. Preprocessed recognition inputs for (a) DO NOT and (b) BEND, shown in reading order.*
+
+To reproduce the recognition check, save the two crops in the current directory and run Tesseract with English language data and single-line segmentation. The following commands were run locally with Tesseract 5.5.5.
+
+```bash
+tesseract 001-ocr.png stdout -l eng --psm 7
+tesseract 002-ocr.png stdout -l eng --psm 7
 ```
 
-The output is stored as a Python string, allowing it to be passed directly into translation, dictionary, or text-to-speech modules.
+| Input | Reference text | Observed output | Character error rate |
+| --- | --- | --- | --- |
+| `001-ocr.png` | DO NOT | DO NOT | 0% |
+| `002-ocr.png` | BEND | BEND | 0% |
 
-The saved `processed.jpg` image can also be examined to determine whether thresholding successfully preserved the original characters.
+For scoring, surrounding whitespace was trimmed and the internal space in `DO NOT` was retained. Both outputs matched their references exactly. This check measures recognition on two saved crops. The localization overlay records the earlier detection stage, while full pipeline accuracy and Raspberry Pi performance require separate measurements.
 
 # 4. Common Challenges and Limitations
 
@@ -198,16 +168,11 @@ OCR performance can be evaluated by comparing recognized text with a manually ve
 
 One useful metric is Character Error Rate (CER), which measures the number of character substitutions, deletions, and insertions relative to the reference text [6].
 
-$$
-CER = \frac{S+D+I}{N}
-$$
+```math
+\mathrm{CER} = \frac{S+D+I}{N}
+```
 
-Where:
-
-- S = Number of character substitutions
-- D = Number of character deletions
-- I = Number of character insertions
-- N = Number of characters in the reference text
+Here, $S$, $D$, and $I$ count substitutions, deletions, and insertions in a minimum edit alignment. $N$ is the number of characters in the reference. Multiply the ratio by 100 to express it as a percentage.
 
 For example, two character substitutions in a reference containing 40 characters would produce a CER of 5%, assuming no insertions or deletions.
 
@@ -217,29 +182,21 @@ This metric allows developers to quantitatively compare preprocessing techniques
 
 OCR can be implemented on embedded computing platforms such as the Raspberry Pi 5. Unlike cloud-based recognition services, a locally installed OCR engine can process images without requiring an internet connection.
 
-A Raspberry Pi connected to a compatible camera module can capture images using the Picamera2 Python library [7]. These images can then be processed using OpenCV and passed to Tesseract for recognition.
-
-For a portable assistive reading device, the processing sequence may consist of:
-
-1. Capturing an image of the selected text.
-2. Cropping and preprocessing the relevant image region.
-3. Extracting text using Tesseract.
-4. Passing extracted text to a translation or dictionary module.
-5. Generating audible output through text-to-speech.
+A Raspberry Pi with a compatible camera can capture images through Picamera2 [7]. Figure 5 shows how the captured image moves through localization, preprocessing, and recognition before its text can be translated, looked up, or read aloud.
 
 ```mermaid
 flowchart LR
     A["Camera"] --> B["Raspberry Pi"]
-    B --> C["OpenCV"]
+    B --> C["OpenCV: localize and preprocess"]
     C --> D["Tesseract OCR"]
-    D --> E["Translation / Dictionary"]
+    D --> E["Optional translation or lookup"]
     E --> F["Text-to-Speech"]
     F --> G["Speaker"]
 ```
 
-*Figure 3. Proposed embedded OCR architecture for a portable assistive reading device.*
+*Figure 5. Proposed embedded OCR architecture for a portable assistive reading device.*
 
-The architecture shown in Figure 3 is relevant to Mark-My-Words, an assistive device designed to provide translation and reading assistance for highlighted physical text.
+In Mark-My-Words, selecting a highlight gives the reader control over what reaches the translation or speech stage. If the detector misses a highlight, even a strong recognizer has no input for that region. If the detector includes neighboring text, the recognizer can return extra words that then reach the speech stage.
 
 Embedded implementations must consider processing latency, power consumption, and available computational resources. Processing only the relevant text region rather than an entire page can reduce unnecessary computation.
 
@@ -247,24 +204,20 @@ Performance can be evaluated by measuring recognition accuracy and the elapsed t
 
 # 6. Conclusion
 
-Optical Character Recognition bridges the gap between physical text and digital information by converting visual patterns into machine-readable characters.
-
-Tools such as OpenCV and Tesseract allow developers to implement OCR pipelines without building recognition algorithms from scratch. When combined with embedded platforms such as the Raspberry Pi, these tools can support portable translation and assistive reading applications.
-
-Although lighting, image quality, and text orientation affect recognition accuracy, appropriate preprocessing, segmentation settings, and systematic testing can improve the reliability of an OCR system.
+OpenCV and Tesseract give a portable reading device a practical route from a highlighted photograph to machine-readable text. In the saved Mark-My-Words example, both preprocessed regions matched their reference text exactly. Evaluating the device in use would extend this test to highlight selection, recognition across varied scenes, and the time from capture to audible feedback.
 
 # 7. References
 
-[1] R. Smith, "An Overview of the Tesseract OCR Engine," in Proc. Ninth International Conference on Document Analysis and Recognition (ICDAR), 2007. doi: 10.1109/ICDAR.2007.4376991. [Online]. Available: https://research.google/pubs/an-overview-of-the-tesseract-ocr-engine/
+[1] R. Smith, "An Overview of the Tesseract OCR Engine," in Proc. Ninth International Conference on Document Analysis and Recognition (ICDAR), 2007. doi: 10.1109/ICDAR.2007.4376991. [Online]. [Available](https://research.google/pubs/an-overview-of-the-tesseract-ocr-engine/)
 
-[2] OpenCV, "Image Thresholding," OpenCV Documentation. [Online]. Available: https://docs.opencv.org/4.x/d7/d4d/tutorial_py_thresholding.html
+[2] OpenCV, "Image Thresholding," OpenCV Documentation. [Online]. [Available](https://docs.opencv.org/4.x/d7/d4d/tutorial_py_thresholding.html)
 
-[3] Tesseract OCR, "Tesseract Open Source OCR Engine." [Online]. Available: https://github.com/tesseract-ocr/tesseract
+[3] Tesseract OCR, "Tesseract Open Source OCR Engine." [Online]. [Available](https://github.com/tesseract-ocr/tesseract)
 
-[4] Tesseract OCR, "Improving the Quality of the Output," Tesseract Documentation. [Online]. Available: https://tesseract-ocr.github.io/tessdoc/ImproveQuality.html
+[4] Tesseract OCR, "Improving the Quality of the Output," Tesseract Documentation. [Online]. [Available](https://tesseract-ocr.github.io/tessdoc/ImproveQuality.html)
 
-[5] Python-Tesseract, "Python-Tesseract Documentation." [Online]. Available: https://github.com/madmaze/pytesseract
+[5] Python-Tesseract, "Python-Tesseract Documentation." [Online]. [Available](https://github.com/madmaze/pytesseract)
 
-[6] OCR-D, "Quality Assurance in OCR-D." [Online]. Available: https://ocr-d.de/en/spec/ocrd_eval
+[6] OCR-D, "Quality Assurance in OCR-D." [Online]. [Available](https://ocr-d.de/en/spec/ocrd_eval)
 
-[7] Raspberry Pi, "Camera Software," Raspberry Pi Documentation. [Online]. Available: https://www.raspberrypi.com/documentation/accessories/camera-software.html
+[7] Raspberry Pi, "Camera Software," Raspberry Pi Documentation. [Online]. [Available](https://www.raspberrypi.com/documentation/accessories/camera-software.html)
