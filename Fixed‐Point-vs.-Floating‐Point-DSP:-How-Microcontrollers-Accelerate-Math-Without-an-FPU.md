@@ -31,7 +31,7 @@ the toolchain replaces the multiplication with a branch call to a compiler runti
    * Exponents are summed and un-biased: $E_{\text{result}} = E_a + E_b - 127$.
    * The two 24-bit significands are multiplied using 32-bit integer multiplication instructions, generating an intermediate 48-bit product across register pairs.
 4. **Normalization and Rounding:** Leading zeros are counted, and the 48-bit product is shifted to normalize the significand while adjusting the exponent accordingly. Rounding rules (round-to-nearest, ties-to-even) are then applied [1].
-5. **Word Packing:** The updated sign, exponent, and mantissa are shifted and combined into a final 32-bit register before returning execution.
+5. **Word Packing:** The updated sign, exponent, and mantissa are shifted and combined into a final 32-bit integer register before returning execution.
 
 <img width="750" height="304" alt="IEEE 754 single-precision bit layout" src="https://github.com/user-attachments/assets/8140d4e8-21f2-4ad1-a82f-9a2093b24bdb" />
 
@@ -54,17 +54,18 @@ $$\text{Value} = -b_{15} + \sum_{i=1}^{15} b_{15-i} \cdot 2^{-i}$$
 
 This layout gives a range of $[-1.0, 1.0 - 2^{-15}]$, or approximately $[-1.0, 0.999969]$, stored inside a standard signed 16-bit integer from $-32768$ to $32767$ [5].
 
-<img width="497" height="295" alt="image" src="https://github.com/user-attachments/assets/f955fb31-a885-4e7e-ac32-1d726cc9ed51" />
+<!-- Replace the image tag below if you upload the new Q15 image from TheDataBus -->
+<img width="505" height="301" alt="Q15 fixed-point bit weights" src="https://github.com/user-attachments/assets/ad0c702e-9e33-4b4b-8303-8240fc67a4f7" />
 
 *Fig. 3. Bit weights and radix point placement for a signed 16-bit $Q_{15}$ fixed-point integer, adapted from [5].*
 
 ## Arithmetic Mechanics in $Q_{15}$
 When running fixed-point operations on native integer ALU hardware instructions:
 
-* **Addition and Subtraction:** The binary radix point remains at bit position 15 for both inputs, so adding two $Q_{15}$ numbers $A$ and $B$ produces $(A + B)$ still in $Q_{15}$ format [5]. Therefore, addition and subtraction stay as single native integer `ADD` and `SUB` instructions [2], [5].
-* **Multiplication:** Multiplying $A \times B$ squares the scaling factor ($2^{15} \times 2^{15} = 2^{30}$), which shifts the binary point to $Q_{2.30}$ inside a 32-bit register [5]. To bring the result back into $Q_{15}$ form, the 32-bit product is right-shifted by 15 bits:
+* **Addition and Subtraction:** The binary radix point remains at bit position 15 for both inputs, so adding two $Q_{15}$ numbers $A$ and $B$ produces $(A + B)$ still in $Q_{15}$ format [5], [6]. Therefore, addition and subtraction stay as single native integer `ADD` and `SUB` instructions [2], [6].
+* **Multiplication:** Multiplying $A \times B$ squares the scaling factor ($2^{15} \times 2^{15} = 2^{30}$), which shifts the binary point to $Q_{2.30}$ inside a 32-bit register [6]. To bring the result back into $Q_{15}$ form, the 32-bit product is right-shifted by 15 bits:
   $$\text{Result}_{Q15} = (A_{Q15} \times B_{Q15}) \gg 15$$
-  Because of this, multiplication becomes a 32-bit integer multiplication followed by an arithmetic right shift (`ASR`) [2], [5].
+  Because of this, multiplication becomes a 32-bit integer multiplication followed by an arithmetic right shift (`ASR`) [2], [6].
 
 Because addition and multiplication in fixed-point take only 1 to 2 cycles instead of a full software emulation subroutine, embedded systems can process incoming sensor data much faster.
 
@@ -120,9 +121,9 @@ On an ARM Cortex-M0 core, native 32-bit integer addition (`ADD`), subtraction (`
 Applying these cycle counts to the 1st-order IIR filter above (1 subtraction, 2 multiplications, and 1 addition) shows the difference summarized in Table I:
 
 * **Software-Emulated Float (Cortex-M0):** $1\text{ sub} + 2\text{ muls} + 1\text{ add} \approx 35 + 2(65) + 35 \approx 200\text{ clock cycles}$ per sample, plus around 3 to 5 KB of Flash memory used by the linked soft-float library routines [3].
-* **$Q_{15}$ Fixed-Point (Cortex-M0):** $1\text{ sub} + 2(\text{mul} + \text{shift}) + 1\text{ add} = 1 + 2(2) + 1 = 6\text{ ALU operation cycles}$ per sample, with zero math-library Flash overhead [2], [5].
+* **$Q_{15}$ Fixed-Point (Cortex-M0):** $1\text{ sub} + 2(\text{mul} + \text{shift}) + 1\text{ add} = 1 + 2(2) + 1 = 6\text{ ALU operation cycles}$ per sample, with zero math-library Flash overhead [2], [6].
 
-| Operation / Metric | Cortex-M0 (Soft-Float Emulation) [3] | Cortex-M0 ($Q_{15}$ Fixed-Point) [2], [5] | Cortex-M4F (Hardware FPU) [5] |
+| Operation / Metric | Cortex-M0 (Soft-Float Emulation) [3] | Cortex-M0 ($Q_{15}$ Fixed-Point) [2], [6] | Cortex-M4F (Hardware FPU) [6] |
 | :--- | :--- | :--- | :--- |
 | **Add / Subtract** | ~35 cycles | 1 cycle (`ADD` / `SUB`) | 1 cycle (`VADD.F32`) |
 | **Multiply** | ~65 cycles | 2 cycles (`MULS` + `ASRS`) | 1 cycle (`VMUL.F32`) |
@@ -130,13 +131,13 @@ Applying these cycle counts to the 1st-order IIR filter above (1 subtraction, 2 
 | **Flash Library Overhead** | ~3–5 KB (`libgcc` / AEABI) | 0 KB | 0 KB |
 | **Execution Timing** | Variable (data-dependent branches) | Constant (deterministic) | Constant (deterministic) |
 
-*Table I. Instruction cycle count and memory footprint comparison across integer-only and FPU-enabled ARM Cortex-M cores [2], [3], [5].*
+*Table I. Instruction cycle count and memory footprint comparison across integer-only and FPU-enabled ARM Cortex-M cores [2], [3], [6].*
 
 ## Limitations of Fixed-Point Math
 Even though fixed-point math runs much faster on microcontrollers without an FPU, it comes with trade-offs that developers have to account for:
 
-1. **Quantization Error and Truncation Loss:** A 16-bit $Q_{15}$ number has a minimum step resolution of $2^{-15} \approx 3.05 \times 10^{-5}$. When the 32-bit multiplication product is shifted right by 15 bits (`intermediate >> 15`), the lowest 15 fractional bits are truncated. This truncation introduces slight quantization noise and can cause small steady-state errors when filtering very low-amplitude signals [5].
-2. **Overflow and Limited Dynamic Range:** Unlike IEEE 754 floating-point numbers, which adjust their exponent to cover a huge range from roughly $10^{-38}$ to $10^{38}$ [1], $Q_{15}$ values are locked to $[-1.0, 0.999969]$. If an intermediate sum goes above $+32767$ or drops below $-32768$, two's complement arithmetic wraps around and flips the sign of the signal. To avoid overflow, filter coefficients must be scaled carefully or clamped using saturation logic such as ARM's `__SSAT` intrinsic [5].
+1. **Quantization Error and Truncation Loss:** A 16-bit $Q_{15}$ number has a minimum step resolution of $2^{-15} \approx 3.05 \times 10^{-5}$. When the 32-bit multiplication product is shifted right by 15 bits (`intermediate >> 15`), the lowest 15 fractional bits are truncated. This truncation introduces slight quantization noise and can cause small steady-state errors when filtering very low-amplitude signals [6].
+2. **Overflow and Limited Dynamic Range:** Unlike IEEE 754 floating-point numbers, which adjust their exponent to cover a huge range from roughly $10^{-38}$ to $10^{38}$ [1], $Q_{15}$ values are locked to $[-1.0, 0.999969]$. If an intermediate sum goes above $+32767$ or drops below $-32768$, two's complement arithmetic wraps around and flips the sign of the signal. To avoid overflow, filter coefficients must be scaled carefully or clamped using saturation logic such as ARM's `__SSAT` intrinsic [6].
 
 ---
 
@@ -152,6 +153,8 @@ On microcontrollers without a hardware FPU, using standard floating-point math f
 
 [3] ARM Limited, "Run-time ABI for the Arm Architecture (AEABI)," *ARM IHI 0043*, 2021. [Online]. Available: https://github.com/ARM-software/abi-aa
 
-[4] [Author/Website Name for Fig. 2 Image], "[Page Title for Fig. 2 Image]." [Online]. Available: [URL where Fig. 2 image was obtained]
+[4] GeeksforGeeks, "IEEE Standard 754 Floating Point Numbers." [Online]. Available: https://www.geeksforgeeks.org/computer-organization-architecture/ieee-standard-754-floating-point-numbers/
 
-[5] ARM Limited, "CMSIS-DSP: Software Library for Cortex Microcontrollers," *ARM Software Documentation*, 2022. [Online]. Available: https://arm-software.github.io/CMSIS_5/DSP/html/index.html
+[5] TheDataBus, "Fixed-Point Representation." [Online]. Available: https://thedatabus.in/fixed-point/#why-do-we-need-a-number-representation-system
+
+[6] ARM Limited, "CMSIS-DSP: Software Library for Cortex Microcontrollers," *ARM Software Documentation*, 2022. [Online]. Available: https://arm-software.github.io/CMSIS_5/DSP/html/index.html
