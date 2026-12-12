@@ -8,6 +8,15 @@ Because these resource-constrained microcontrollers do not have an FPU, standard
 <!-- Replace the line below with your uploaded flowchart image -->
 ![Execution Flowchart](YOUR_FLOWCHART_IMAGE_URL_HERE)
 
+```mermaid
+flowchart TD
+    A[Incoming Sensor / Audio Sample] --> B{Does Target MCU Have a Hardware FPU?}
+    B -- No --> C["Software Emulation<br/>• Calls runtime helper (__aeabi_fmul)<br/>• 40 to 120 clock cycles per op<br/>• Variable execution latency"]
+    B -- Yes --> D["Hardware FPU Execution<br/>• Native instruction (VMUL.F32)<br/>• 1 to 3 clock cycles per op<br/>• Single-cycle deterministic"]
+```
+
+*Fig. 1. Architectural execution paths for floating-point operations on microcontrollers with and without an FPU.*
+
 *Fig. 1. Architectural execution paths for floating-point operations on microcontrollers with and without an FPU.*
 
 ---
