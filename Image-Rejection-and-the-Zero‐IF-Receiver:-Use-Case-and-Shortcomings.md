@@ -12,7 +12,7 @@
 
 ## Introduction
 
-Nearly every radio receiver must translate the signal it receives down to a frequency low enough to filter, amplify, and digitize. This translation, called downconversion, has a built-in flaw: a second, unwanted input frequency called the *image* lands directly on top of the desired signal. This article explains why image frequencies appear in receivers, how designers traditionally remove them, and why the zero-IF receiver is both an attractive and a difficult solution. After reading it, you should be able to locate the image for a given frequency plan, compare the main image-rejection approaches and their costs, and name the hardware impairments that a zero-IF receiver relies on digital signal processing to correct.
+A radiofrequency (RF) receiver is an electronic device that translates a propagating electromagnetic wave captured by an antenna to a useable low-frequency output signal, which can then be converted into a binary signal and processed with conventional digital hardware. This translation, called downconversion, has a built-in flaw: a second, unwanted input frequency called the *image* lands directly on top of the desired signal. This article explains why image frequencies appear in receivers, how designers traditionally remove them, and why an architecture known as the zero-IF receiver is both an attractive and a difficult solution to the image problem in RF receivers. 
 
 ## Background: Downconversion and the Mixer
 
