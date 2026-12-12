@@ -14,8 +14,9 @@ The bus has two logical states, 0 and 1, referred to as dominant and recessive. 
 
 As shown in Fig. 1, during a typical recessive state, CANH and CANL both sit at approximately 2.5 V, resulting in a voltage difference of approximately 0 V. During a dominant state, CANH rises to approximately 3.5 V, while CANL drops to approximately 1.5 V, resulting in a voltage difference of approximately 2 V [2].
 
-<img width="1823" height="783" alt="image" src="https://github.com/user-attachments/assets/a3dff2ab-f630-4685-b0d8-d68f8bff93f5" />
+<img width="800" height="344" alt="image" src="https://github.com/user-attachments/assets/a3dff2ab-f630-4685-b0d8-d68f8bff93f5" />
 *Fig. 1. Typical CANH and CANL voltages during dominant and recessive states. Illustration based on [2].*
+
 
 In high-speed CAN networks, a 120 Ω termination resistor is placed across CANH and CANL at each end of the bus to minimize signal reflections in the system. Common bit rates for CAN are 125 kbps, 250 kbps, 500 kbps, and 1 Mbps. Bit rates are selected based on the tradeoff between communication speed and cable length. A 1 Mbps network is typically limited to around 40 meters, while slower rates can reach several hundred meters [2], [3].
 
@@ -23,8 +24,9 @@ In high-speed CAN networks, a 120 Ω termination resistor is placed across CANH 
 
 CAN is message-based, which means the CAN protocol itself does not assign addresses to individual nodes. Instead, every message carries an identifier that says what the message is about, such as engine speed, and each node can decide which messages it wants to receive.
 
-<img width="2423" height="563" alt="image" src="https://github.com/user-attachments/assets/d815579a-f1ec-417f-89c9-2423bb7fa459" />
+<img width="1000" height="232" alt="image" src="https://github.com/user-attachments/assets/d815579a-f1ec-417f-89c9-2423bb7fa459" />
 *Fig. 2. Structure of a standard Classical CAN data frame with an 11-bit identifier. Illustration based on [2] and [4].*
+
 
 A CAN data frame is sent in a fixed order, as shown in Fig. 2. It begins with a single dominant (logic 0) bit that signals the start of a message. Next comes the arbitration field, which includes the identifier. The identifier is 11 bits long in a standard frame or 29 bits in an extended frame. The identifier also sets the message's priority, so when two different nodes talk at the same time, the higher-priority message wins.
 
@@ -44,8 +46,9 @@ This makes CAN a good fit for real-time control because important messages like 
 
 For example, Fig. 3 shows two nodes attempting to transmit messages with identifiers of 0x100 and 0x300. When the two identifiers reach their first differing bit, the node with identifier 0x100 sends a dominant bit, while the node with identifier 0x300 sends a recessive bit. Since a dominant bit overrides a recessive bit, the node with identifier 0x300 stops transmitting and waits for the bus to become available again.
 
-<img width="2123" height="723" alt="image" src="https://github.com/user-attachments/assets/481d602d-83dc-4201-be01-47b8767f3340" />
+<img width="900" height="307" alt="image" src="https://github.com/user-attachments/assets/481d602d-83dc-4201-be01-47b8767f3340" />
 *Fig. 3. Arbitration between two CAN nodes with identifiers 0x100 and 0x300. Illustration based on the arbitration process described in [4].*
+
 
 ## Error Detection and Handling
 
