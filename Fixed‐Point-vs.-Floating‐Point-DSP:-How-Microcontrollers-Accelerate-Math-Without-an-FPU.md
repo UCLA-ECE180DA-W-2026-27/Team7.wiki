@@ -14,6 +14,7 @@ flowchart TD
     B -- No --> C["Software Emulation<br/>• Calls runtime helper (__aeabi_fmul)<br/>• 40 to 120 clock cycles per op<br/>• Variable execution latency"]
     B -- Yes --> D["Hardware FPU Execution<br/>• Native instruction (VMUL.F32)<br/>• 1 to 3 clock cycles per op<br/>• Single-cycle deterministic"]
 ```
+<img width="302" height="522" alt="Untitled Diagram drawio" src="https://github.com/user-attachments/assets/55426619-14b9-4ba6-9c3b-0d1c513dee10" />
 
 *Fig. 1. Architectural execution paths for floating-point operations on microcontrollers with and without an FPU.*
 
