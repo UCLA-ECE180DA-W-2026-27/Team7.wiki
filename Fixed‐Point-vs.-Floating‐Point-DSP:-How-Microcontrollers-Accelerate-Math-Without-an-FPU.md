@@ -1,11 +1,19 @@
 # Introduction
 Digital Signal Processing (DSP) is central to embedded engineering, powering real-time sensor filtering, audio analysis, motor control, and orientation tracking. One thing that stays similar across all of these systems is that they require algorithms with continuous mathematical computations, including additions, subtractions, multiplications, and divisions, executing at high sample rates. In a desktop computing environment, developers rely on 32-bit or 64-bit IEEE 754 floating-point arithmetic, and high-performance processors execute these instructions in hardware within a few clock cycles [1].
 
-In energy- and cost-constrained embedded systems, silicon resources are limited. Adding floating-point hardware increases die area, design complexity, static leakage, and dynamic power consumption. Therefore, many 32-bit embedded cores such as the ARM Cortex-M0, Cortex-M3, and baseline RISC-V RV32IMC architectures (including the ESP32-C and ESP32-H series) omit a hardware Floating-Point Unit (FPU) [2].
+In energy and cost-constrained embedded systems, silicon resources are limited. Adding floating-point hardware increases die area, design complexity, static leakage, and dynamic power consumption. Therefore, many 32-bit embedded cores such as the ARM Cortex-M0, Cortex-M3, and baseline RISC-V RV32IMC architectures (including the ESP32-C and ESP32-H series) omit a hardware Floating-Point Unit (FPU) [2].
 
 Because these resource-constrained microcontrollers do not have an FPU, standard decimal floating-point data types in software must rely on **software emulation** [3]. While software emulation is compliant with IEEE standards, it degrades execution speed and introduces unwanted latency. This article explains why performing real-time signal processing with floating-point operations is slow on microcontrollers without an FPU, and it shows how mapping measured sensor data and filter coefficients into fixed-point representations such as $Q_{15}$ lets developers execute math using single-cycle integer arithmetic logic unit (ALU) operations while keeping high accuracy on results.
 
 <img width="302" height="522" alt="Untitled Diagram drawio" src="https://github.com/user-attachments/assets/55426619-14b9-4ba6-9c3b-0d1c513dee10" />
+
+<p align="center">
+  <img width="302" height="522" alt="Untitled Diagram drawio" src="https://github.com/user-attachments/assets/55426619-14b9-4ba6-9c3b-0d1c513dee10" />
+  <br>
+  <em>Fig. 1. Architectural execution paths for floating-point operations on microcontrollers with and without an FPU.</em>
+</p>
+
+
 
 *Fig. 1. Architectural execution paths for floating-point operations on microcontrollers with and without an FPU.*
 
