@@ -5,17 +5,11 @@ In energy and cost-constrained embedded systems, silicon resources are limited. 
 
 Because these resource-constrained microcontrollers do not have an FPU, standard decimal floating-point data types in software must rely on **software emulation** [3]. While software emulation is compliant with IEEE standards, it degrades execution speed and introduces unwanted latency. This article explains why performing real-time signal processing with floating-point operations is slow on microcontrollers without an FPU, and it shows how mapping measured sensor data and filter coefficients into fixed-point representations such as $Q_{15}$ lets developers execute math using single-cycle integer arithmetic logic unit (ALU) operations while keeping high accuracy on results.
 
-<img width="302" height="522" alt="Untitled Diagram drawio" src="https://github.com/user-attachments/assets/55426619-14b9-4ba6-9c3b-0d1c513dee10" />
-
 <p align="center">
   <img width="302" height="522" alt="Untitled Diagram drawio" src="https://github.com/user-attachments/assets/55426619-14b9-4ba6-9c3b-0d1c513dee10" />
   <br>
   <em>Fig. 1. Architectural execution paths for floating-point operations on microcontrollers with and without an FPU.</em>
 </p>
-
-
-
-*Fig. 1. Architectural execution paths for floating-point operations on microcontrollers with and without an FPU.*
 
 ---
 
@@ -40,9 +34,11 @@ the toolchain replaces the multiplication with a branch call to a compiler runti
 4. **Normalization and Rounding:** Leading zeros are counted, and the 48-bit product is shifted to normalize the significand while adjusting the exponent accordingly. Rounding rules (round-to-nearest, ties-to-even) are then applied [1].
 5. **Word Packing:** The updated sign, exponent, and mantissa are shifted and combined into a final 32-bit integer register before returning execution.
 
-<img width="750" height="304" alt="IEEE 754 single-precision bit layout" src="https://github.com/user-attachments/assets/8140d4e8-21f2-4ad1-a82f-9a2093b24bdb" />
-
-*Fig. 2. IEEE 754 single-precision 32-bit floating-point format, adapted from [4].*
+<p align="center">
+  <img width="750" alt="IEEE 754 single-precision bit layout" src="https://github.com/user-attachments/assets/8140d4e8-21f2-4ad1-a82f-9a2093b24bdb" />
+  <br>
+  <em>Fig. 2. IEEE 754 single-precision 32-bit floating-point format, adapted from [4].</em>
+</p>
 
 Because every multiplication has to go through bit unpacking, branch checks, and normalization loops, software emulation takes roughly 40 to 120 clock cycles per operation instead of a single hardware cycle [3].
 
@@ -61,9 +57,12 @@ $$\text{Value} = -b_{15} + \sum_{i=1}^{15} b_{15-i} \cdot 2^{-i}$$
 
 This layout gives a range of $[-1.0, 1.0 - 2^{-15}]$, or approximately $[-1.0, 0.999969]$, stored inside a standard signed 16-bit integer from $-32768$ to $32767$ [5].
 
-<img width="497" height="295" alt="image" src="https://github.com/user-attachments/assets/b2fb693f-e4bf-46aa-a964-15a0e85645ba" />
 
-*Fig. 3. Bit weights and radix point placement for a signed 16-bit $Q_{15}$ fixed-point integer, adapted from [5].*
+<p align="center">
+  <img width="497" height="295" alt="image" src="https://github.com/user-attachments/assets/b2fb693f-e4bf-46aa-a964-15a0e85645ba" />
+  <br>
+  <em>Fig. 3. Bit weights and radix point placement for a signed 16-bit $Q_{15}$ fixed-point integer, adapted from [5].</em>
+</p>
 
 ## Arithmetic Mechanics in $Q_{15}$
 When running fixed-point operations on native integer ALU hardware instructions:
