@@ -5,18 +5,7 @@ In energy- and cost-constrained embedded systems, silicon resources are limited.
 
 Because these resource-constrained microcontrollers do not have an FPU, standard decimal floating-point data types in software must rely on **software emulation** [3]. While software emulation is compliant with IEEE standards, it degrades execution speed and introduces unwanted latency. This article explains why performing real-time signal processing with floating-point operations is slow on microcontrollers without an FPU, and it shows how mapping measured sensor data and filter coefficients into fixed-point representations such as $Q_{15}$ lets developers execute math using single-cycle integer arithmetic logic unit (ALU) operations while keeping high accuracy on results.
 
-<!-- Replace the line below with your uploaded flowchart image -->
-![Execution Flowchart](YOUR_FLOWCHART_IMAGE_URL_HERE)
-
-```mermaid
-flowchart TD
-    A[Incoming Sensor / Audio Sample] --> B{Does Target MCU Have a Hardware FPU?}
-    B -- No --> C["Software Emulation<br/>• Calls runtime helper (__aeabi_fmul)<br/>• 40 to 120 clock cycles per op<br/>• Variable execution latency"]
-    B -- Yes --> D["Hardware FPU Execution<br/>• Native instruction (VMUL.F32)<br/>• 1 to 3 clock cycles per op<br/>• Single-cycle deterministic"]
-```
 <img width="302" height="522" alt="Untitled Diagram drawio" src="https://github.com/user-attachments/assets/55426619-14b9-4ba6-9c3b-0d1c513dee10" />
-
-*Fig. 1. Architectural execution paths for floating-point operations on microcontrollers with and without an FPU.*
 
 *Fig. 1. Architectural execution paths for floating-point operations on microcontrollers with and without an FPU.*
 
