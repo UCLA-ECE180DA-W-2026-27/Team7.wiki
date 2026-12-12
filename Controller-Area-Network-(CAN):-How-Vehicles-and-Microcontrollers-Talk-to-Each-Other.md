@@ -15,6 +15,7 @@ The bus has two logical states, 0 and 1, referred to as dominant and recessive. 
 As shown in Fig. 1, during a typical recessive state, CANH and CANL both sit at approximately 2.5 V, resulting in a voltage difference of approximately 0 V. During a dominant state, CANH rises to approximately 3.5 V, while CANL drops to approximately 1.5 V, resulting in a voltage difference of approximately 2 V [2].
 
 <img width="800" height="344" alt="image" src="https://github.com/user-attachments/assets/a3dff2ab-f630-4685-b0d8-d68f8bff93f5" />
+
 *Fig. 1. Typical CANH and CANL voltages during dominant and recessive states. Illustration based on [2].*
 
 
@@ -25,6 +26,7 @@ In high-speed CAN networks, a 120 Ω termination resistor is placed across CANH 
 CAN is message-based, which means the CAN protocol itself does not assign addresses to individual nodes. Instead, every message carries an identifier that says what the message is about, such as engine speed, and each node can decide which messages it wants to receive.
 
 <img width="1000" height="232" alt="image" src="https://github.com/user-attachments/assets/d815579a-f1ec-417f-89c9-2423bb7fa459" />
+
 *Fig. 2. Structure of a standard Classical CAN data frame with an 11-bit identifier. Illustration based on [2] and [4].*
 
 
@@ -47,6 +49,7 @@ This makes CAN a good fit for real-time control because important messages like 
 For example, Fig. 3 shows two nodes attempting to transmit messages with identifiers of 0x100 and 0x300. When the two identifiers reach their first differing bit, the node with identifier 0x100 sends a dominant bit, while the node with identifier 0x300 sends a recessive bit. Since a dominant bit overrides a recessive bit, the node with identifier 0x300 stops transmitting and waits for the bus to become available again.
 
 <img width="900" height="307" alt="image" src="https://github.com/user-attachments/assets/481d602d-83dc-4201-be01-47b8767f3340" />
+
 *Fig. 3. Arbitration between two CAN nodes with identifiers 0x100 and 0x300. Illustration based on the arbitration process described in [4].*
 
 
