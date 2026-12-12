@@ -15,7 +15,7 @@ The bus has two logical states, 0 and 1, referred to as dominant and recessive. 
 As shown in Fig. 1, during a typical recessive state, CANH and CANL both sit at approximately 2.5 V, resulting in a voltage difference of approximately 0 V. During a dominant state, CANH rises to approximately 3.5 V, while CANL drops to approximately 1.5 V, resulting in a voltage difference of approximately 2 V [2].
 
 
-![CANH and CANL voltage waveform](can-voltage.png)
+<img width="2123" height="723" alt="image" src="https://github.com/user-attachments/assets/338b3d5b-1440-4d74-ade6-eb0b41df4afd" />
 *Fig. 1. Typical CANH and CANL voltages during dominant and recessive states. Illustration based on [2].*
 
 In high-speed CAN networks, a 120 Ω termination resistor is placed across CANH and CANL at each end of the bus to minimize signal reflections in the system. Common bit rates for CAN are 125 kbps, 250 kbps, 500 kbps, and 1 Mbps. Bit rates are selected based on the tradeoff between communication speed and cable length. A 1 Mbps network is typically limited to around 40 meters, while slower rates can reach several hundred meters [2], [3].
