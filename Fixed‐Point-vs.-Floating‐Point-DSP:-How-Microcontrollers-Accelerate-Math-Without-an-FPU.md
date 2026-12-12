@@ -54,8 +54,7 @@ $$\text{Value} = -b_{15} + \sum_{i=1}^{15} b_{15-i} \cdot 2^{-i}$$
 
 This layout gives a range of $[-1.0, 1.0 - 2^{-15}]$, or approximately $[-1.0, 0.999969]$, stored inside a standard signed 16-bit integer from $-32768$ to $32767$ [5].
 
-<!-- Replace the image tag below if you upload the new Q15 image from TheDataBus -->
-<img width="505" height="301" alt="Q15 fixed-point bit weights" src="https://github.com/user-attachments/assets/ad0c702e-9e33-4b4b-8303-8240fc67a4f7" />
+<img width="497" height="295" alt="image" src="https://github.com/user-attachments/assets/b2fb693f-e4bf-46aa-a964-15a0e85645ba" />
 
 *Fig. 3. Bit weights and radix point placement for a signed 16-bit $Q_{15}$ fixed-point integer, adapted from [5].*
 
